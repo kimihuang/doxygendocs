@@ -1,0 +1,975 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Quantum Memory Doxygen Docs: zephyr/kernel/init.c 文件参考</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">Quantum Memory Doxygen Docs
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','搜索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('init_8c.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#define-members">宏定义</a> &#124;
+<a href="#enum-members">枚举</a> &#124;
+<a href="#func-members">函数</a> &#124;
+<a href="#var-members">变量</a>  </div>
+  <div class="headertitle"><div class="title">init.c 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Zephyr 内核初始化模块  
+<a href="#details">更多...</a></p>
+<div class="textblock"><code>#include &lt;ctype.h&gt;</code><br />
+<code>#include &lt;stdbool.h&gt;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
+<code>#include &lt;offsets_short.h&gt;</code><br />
+<code>#include &lt;zephyr/kernel.h&gt;</code><br />
+<code>#include &lt;zephyr/sys/printk.h&gt;</code><br />
+<code>#include &lt;zephyr/debug/stack.h&gt;</code><br />
+<code>#include &lt;zephyr/random/random.h&gt;</code><br />
+<code>#include &lt;zephyr/linker/sections.h&gt;</code><br />
+<code>#include &lt;zephyr/toolchain.h&gt;</code><br />
+<code>#include &lt;<a class="el" href="kernel__structs_8h_source.html">zephyr/kernel_structs.h</a>&gt;</code><br />
+<code>#include &lt;zephyr/device.h&gt;</code><br />
+<code>#include &lt;zephyr/init.h&gt;</code><br />
+<code>#include &lt;zephyr/linker/linker-defs.h&gt;</code><br />
+<code>#include &lt;zephyr/platform/hooks.h&gt;</code><br />
+<code>#include &lt;ksched.h&gt;</code><br />
+<code>#include &lt;kthread.h&gt;</code><br />
+<code>#include &lt;ipi.h&gt;</code><br />
+<code>#include &lt;zephyr/sys/dlist.h&gt;</code><br />
+<code>#include &lt;kernel_internal.h&gt;</code><br />
+<code>#include &lt;zephyr/drivers/entropy.h&gt;</code><br />
+<code>#include &lt;zephyr/logging/log_ctrl.h&gt;</code><br />
+<code>#include &lt;zephyr/tracing/tracing.h&gt;</code><br />
+<code>#include &lt;zephyr/debug/gcov.h&gt;</code><br />
+<code>#include &lt;kswap.h&gt;</code><br />
+<code>#include &lt;zephyr/timing/timing.h&gt;</code><br />
+<code>#include &lt;zephyr/logging/log.h&gt;</code><br />
+<code>#include &lt;zephyr/internal/syscall_handler.h&gt;</code><br />
+<code>#include &lt;zephyr/arch/common/init.h&gt;</code><br />
+<code>#include &lt;scheduler.h&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+init.c 的引用(Include)关系图:</div>
+<div class="dyncontent">
+<div class="center"><img src="init_8c__incl.png" border="0" usemap="#azephyr_2kernel_2init_8c" alt=""/></div>
+<map name="azephyr_2kernel_2init_8c" id="azephyr_2kernel_2init_8c">
+<area shape="rect" title="Zephyr 内核初始化模块" alt="" coords="2147,5,2294,31"/>
+<area shape="rect" title=" " alt="" coords="5,86,76,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1706,27,1063,37,447,55,222,67,89,81,78,84,77,79,88,76,221,62,447,50,1063,32,1706,22,2147,17"/>
+<area shape="rect" title=" " alt="" coords="101,86,183,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1117,40,535,58,321,69,196,81,183,84,182,79,195,76,321,63,534,52,1117,35,2147,17"/>
+<area shape="rect" title=" " alt="" coords="208,86,279,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1743,28,1163,39,611,56,409,68,290,81,280,84,279,79,290,76,409,63,611,51,1163,34,1743,23,2147,17"/>
+<area shape="rect" title=" " alt="" coords="303,86,421,111"/>
+<area shape="poly" title=" " alt="" coords="2147,22,1804,25,1308,34,804,52,593,65,434,81,413,85,412,80,434,76,593,59,803,46,1308,29,1804,20,2147,17"/>
+<area shape="rect" title=" " alt="" coords="446,86,569,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1829,27,1376,36,917,54,725,66,581,81,559,85,558,80,580,76,725,61,917,48,1376,31,1829,21,2147,17"/>
+<area shape="rect" title=" " alt="" coords="593,86,739,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1455,41,1049,58,880,69,752,81,724,86,724,81,751,76,879,64,1049,53,1455,36,2147,18"/>
+<area shape="rect" title=" " alt="" coords="764,86,925,111"/>
+<area shape="poly" title=" " alt="" coords="2147,22,1940,23,1641,30,1292,48,1113,63,938,81,908,86,907,81,938,76,1113,57,1292,43,1640,25,1940,17,2147,16"/>
+<area shape="rect" title=" " alt="" coords="950,86,1137,111"/>
+<area shape="poly" title=" " alt="" coords="2147,23,1970,27,1723,37,1438,54,1149,81,1114,86,1114,81,1148,76,1438,49,1722,32,1970,22,2147,18"/>
+<area shape="rect" title=" " alt="" coords="1161,86,1337,111"/>
+<area shape="poly" title=" " alt="" coords="2147,24,1802,41,1578,58,1350,81,1318,86,1317,81,1350,76,1577,52,1802,35,2147,19"/>
+<area shape="rect" title=" " alt="" coords="1361,86,1504,111"/>
+<area shape="poly" title=" " alt="" coords="2147,25,1872,44,1699,60,1524,81,1496,86,1495,81,1523,76,1698,54,1872,38,2147,20"/>
+<area shape="rect" href="kernel__structs_8h.html" title="Zephyr 内核核心数据结构定义" alt="" coords="1579,86,1753,111"/>
+<area shape="poly" title=" " alt="" coords="2147,30,1973,52,1765,81,1737,86,1736,81,1764,76,1972,46,2147,25"/>
+<area shape="rect" title=" " alt="" coords="1034,167,1170,192"/>
+<area shape="poly" title=" " alt="" coords="2147,23,2009,28,1841,38,1681,55,1617,67,1568,81,1554,90,1544,100,1534,111,1518,121,1184,169,1183,164,1516,116,1530,107,1540,97,1550,86,1566,76,1615,62,1680,50,1840,33,2008,23,2147,18"/>
+<area shape="rect" title=" " alt="" coords="1777,86,1902,111"/>
+<area shape="poly" title=" " alt="" coords="2158,33,1916,81,1898,85,1897,80,1915,76,2157,28"/>
+<area shape="rect" title=" " alt="" coords="1927,86,2029,111"/>
+<area shape="poly" title=" " alt="" coords="2186,33,2027,84,2026,79,2185,28"/>
+<area shape="rect" title=" " alt="" coords="2054,79,2201,119"/>
+<area shape="poly" title=" " alt="" coords="2209,33,2162,72,2159,68,2205,29"/>
+<area shape="rect" title=" " alt="" coords="2225,86,2406,111"/>
+<area shape="poly" title=" " alt="" coords="2236,29,2292,75,2289,79,2233,33"/>
+<area shape="rect" title=" " alt="" coords="2430,86,2510,111"/>
+<area shape="poly" title=" " alt="" coords="2262,28,2419,76,2427,79,2425,84,2417,81,2260,33"/>
+<area shape="rect" title=" " alt="" coords="2535,86,2619,111"/>
+<area shape="poly" title=" " alt="" coords="2293,28,2402,48,2523,76,2533,79,2532,84,2521,81,2401,53,2292,33"/>
+<area shape="rect" title=" " alt="" coords="2643,86,2694,111"/>
+<area shape="poly" title=" " alt="" coords="2294,20,2451,37,2543,53,2632,76,2637,78,2635,83,2631,81,2542,58,2451,42,2294,26"/>
+<area shape="rect" title=" " alt="" coords="2718,86,2849,111"/>
+<area shape="poly" title=" " alt="" coords="2295,23,2482,43,2706,76,2727,80,2726,86,2706,81,2481,48,2294,28"/>
+<area shape="rect" title=" " alt="" coords="2873,86,3051,111"/>
+<area shape="poly" title=" " alt="" coords="2295,21,2546,41,2703,57,2861,76,2893,81,2892,86,2860,81,2703,62,2545,46,2294,27"/>
+<area shape="rect" title=" " alt="" coords="3076,79,3219,119"/>
+<area shape="poly" title=" " alt="" coords="2294,18,2623,33,2840,50,3063,76,3062,81,2840,55,2623,38,2294,24"/>
+<area shape="rect" title=" " alt="" coords="3243,86,3419,111"/>
+<area shape="poly" title=" " alt="" coords="2295,18,2462,22,2695,32,2961,49,3232,76,3264,81,3263,86,3231,81,2961,55,2695,37,2462,28,2294,23"/>
+<area shape="rect" title=" " alt="" coords="3444,86,3600,111"/>
+<area shape="poly" title=" " alt="" coords="2294,16,2491,18,2773,26,3100,44,3267,58,3432,76,3461,81,3460,86,3431,81,3267,63,3099,49,2773,31,2491,23,2294,22"/>
+<area shape="rect" title=" " alt="" coords="3624,86,3700,111"/>
+<area shape="poly" title=" " alt="" coords="2294,17,2569,19,2951,27,3334,45,3493,58,3613,76,3624,79,3623,84,3612,81,3493,64,3334,50,2951,32,2569,24,2294,22"/>
+<area shape="rect" title=" " alt="" coords="3725,86,3895,111"/>
+<area shape="poly" title=" " alt="" coords="2294,18,2996,37,3410,54,3582,65,3713,76,3745,81,3744,86,3712,81,3582,70,3410,59,2996,42,2294,23"/>
+<area shape="rect" title=" " alt="" coords="3919,86,4074,111"/>
+<area shape="poly" title=" " alt="" coords="2294,18,3087,34,3560,51,3758,63,3908,76,3936,81,3936,86,3907,81,3758,68,3560,56,3087,39,2294,23"/>
+<area shape="rect" title=" " alt="" coords="4099,79,4268,119"/>
+<area shape="poly" title=" " alt="" coords="2294,17,2646,22,3158,33,3686,51,3911,62,4085,76,4085,81,3911,68,3686,56,3158,38,2646,28,2294,23"/>
+<area shape="rect" title=" " alt="" coords="4292,79,4451,119"/>
+<area shape="poly" title=" " alt="" coords="2294,17,2678,21,3247,30,3835,47,4085,60,4279,76,4278,81,4085,66,3835,53,3247,35,2678,26,2294,22"/>
+<area shape="rect" title=" " alt="" coords="4475,86,4571,111"/>
+<area shape="poly" title=" " alt="" coords="2295,17,3434,35,4084,52,4323,63,4464,76,4480,80,4479,85,4463,81,4322,69,4084,58,3433,40,2294,23"/>
+<area shape="rect" title=" " alt="" coords="1195,167,1348,192"/>
+<area shape="poly" title=" " alt="" coords="1609,114,1343,167,1342,161,1608,109"/>
+<area shape="rect" title=" " alt="" coords="1372,167,1491,192"/>
+<area shape="poly" title=" " alt="" coords="1633,114,1479,165,1477,160,1631,109"/>
+<area shape="poly" title=" " alt="" coords="1605,114,1561,121,1374,146,1184,169,1183,164,1374,141,1560,116,1604,109"/>
+<area shape="rect" title=" " alt="" coords="1515,167,1644,192"/>
+<area shape="poly" title=" " alt="" coords="1655,113,1604,159,1601,155,1651,110"/>
+<area shape="rect" title=" " alt="" coords="1668,167,1837,192"/>
+<area shape="poly" title=" " alt="" coords="1681,110,1731,155,1728,159,1677,113"/>
+<area shape="rect" title=" " alt="" coords="1861,167,2020,192"/>
+<area shape="poly" title=" " alt="" coords="1707,109,1889,160,1887,166,1705,114"/>
+<area shape="rect" title=" " alt="" coords="2044,167,2203,192"/>
+<area shape="poly" title=" " alt="" coords="1725,109,1765,116,2039,162,2038,167,1764,121,1724,114"/>
+<area shape="rect" title=" " alt="" coords="2227,167,2409,192"/>
+<area shape="poly" title=" " alt="" coords="1722,109,1765,116,1889,133,1987,143,2214,164,2214,169,1987,148,1889,138,1764,121,1721,114"/>
+<area shape="rect" title=" " alt="" coords="2433,167,2555,192"/>
+<area shape="poly" title=" " alt="" coords="1721,109,1765,116,1947,135,2090,142,2235,148,2420,164,2419,169,2234,153,2090,147,1946,140,1764,121,1720,114"/>
+</map>
+</div>
+</div>
+<p><a href="init_8c_source.html">浏览源代码.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+宏定义</h2></td></tr>
+<tr class="memitem:a1fd7d729254144b8380836355d42088c" id="r_a1fd7d729254144b8380836355d42088c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a1fd7d729254144b8380836355d42088c">z_init_static_threads</a>()&#160;&#160;&#160;do { } while (false)</td></tr>
+<tr class="separator:a1fd7d729254144b8380836355d42088c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+枚举</h2></td></tr>
+<tr class="memitem:aaff476ba6d60f862ead26bcc06a3abfc" id="r_aaff476ba6d60f862ead26bcc06a3abfc"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfc">init_level</a> { <br />
+&#160;&#160;<a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfcacc237e5395fbc5f9e17a689d501919cd">INIT_LEVEL_EARLY</a> = 0
+, <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfca5afbc2dfd6cee8092314ef3435c3a606">INIT_LEVEL_PRE_KERNEL_1</a>
+, <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfca6e28164741914dd7d1dff5cec29c57bb">INIT_LEVEL_PRE_KERNEL_2</a>
+, <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfcac013283b18876e767d4339ca559dbad9">INIT_LEVEL_POST_KERNEL</a>
+, <br />
+&#160;&#160;<a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfcae1af8492718da381d292d8f609acf60f">INIT_LEVEL_APPLICATION</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:aaff476ba6d60f862ead26bcc06a3abfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">内核初始化级别枚举  <a href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfc">更多...</a><br /></td></tr>
+<tr class="separator:aaff476ba6d60f862ead26bcc06a3abfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a6b7ac3d9754293ad049a899055012313" id="r_a6b7ac3d9754293ad049a899055012313"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a6b7ac3d9754293ad049a899055012313">LOG_MODULE_REGISTER</a> (os, CONFIG_KERNEL_LOG_LEVEL)</td></tr>
+<tr class="memdesc:a6b7ac3d9754293ad049a899055012313"><td class="mdescLeft">&#160;</td><td class="mdescRight">内核日志模块注册  <br /></td></tr>
+<tr class="separator:a6b7ac3d9754293ad049a899055012313"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a626c232022e36387358b8513ff81c9ac" id="r_a626c232022e36387358b8513ff81c9ac"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a626c232022e36387358b8513ff81c9ac">K_THREAD_PINNED_STACK_DEFINE</a> (z_main_stack, CONFIG_MAIN_STACK_SIZE)</td></tr>
+<tr class="memdesc:a626c232022e36387358b8513ff81c9ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">main 线程栈定义  <br /></td></tr>
+<tr class="separator:a626c232022e36387358b8513ff81c9ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7a47a362c06f7b708ec9960ba013e5d" id="r_ab7a47a362c06f7b708ec9960ba013e5d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#ab7a47a362c06f7b708ec9960ba013e5d">K_KERNEL_PINNED_STACK_ARRAY_DEFINE</a> (z_interrupt_stacks, CONFIG_MP_MAX_NUM_CPUS, CONFIG_ISR_STACK_SIZE)</td></tr>
+<tr class="separator:ab7a47a362c06f7b708ec9960ba013e5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a409a288e4d1549923cd51a72f31e5788" id="r_a409a288e4d1549923cd51a72f31e5788"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a409a288e4d1549923cd51a72f31e5788">idle</a> (void *unused1, void *unused2, void *unused3)</td></tr>
+<tr class="memdesc:a409a288e4d1549923cd51a72f31e5788"><td class="mdescLeft">&#160;</td><td class="mdescRight">idle 线程入口函数声明（在 sched.c 中定义）  <br /></td></tr>
+<tr class="separator:a409a288e4d1549923cd51a72f31e5788"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a062cc58b9dac108fa87de088929d8dbb" id="r_a062cc58b9dac108fa87de088929d8dbb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a062cc58b9dac108fa87de088929d8dbb">do_device_init</a> (const struct device *dev)</td></tr>
+<tr class="memdesc:a062cc58b9dac108fa87de088929d8dbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">设备初始化函数（在 device.c 中实现）  <br /></td></tr>
+<tr class="separator:a062cc58b9dac108fa87de088929d8dbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1a4559ebab9e967cd7abc51a51afec87" id="r_a1a4559ebab9e967cd7abc51a51afec87"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a1a4559ebab9e967cd7abc51a51afec87">z_device_state_init</a> (void)</td></tr>
+<tr class="memdesc:a1a4559ebab9e967cd7abc51a51afec87"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始化所有静态设备的状态对象  <br /></td></tr>
+<tr class="separator:a1a4559ebab9e967cd7abc51a51afec87"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a52b87dda269755a45e5b04e2ccd956c2" id="r_a52b87dda269755a45e5b04e2ccd956c2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a52b87dda269755a45e5b04e2ccd956c2">z_sys_init_run_level</a> (enum <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfc">init_level</a> level)</td></tr>
+<tr class="memdesc:a52b87dda269755a45e5b04e2ccd956c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">执行指定初始化级别的所有初始化条目  <br /></td></tr>
+<tr class="separator:a52b87dda269755a45e5b04e2ccd956c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a238b815a83617a23f0be9b3b86412c40" id="r_a238b815a83617a23f0be9b3b86412c40"><td class="memItemLeft" align="right" valign="top">static __boot_func void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a238b815a83617a23f0be9b3b86412c40">bg_thread_main</a> (void *unused1, void *unused2, void *unused3)</td></tr>
+<tr class="memdesc:a238b815a83617a23f0be9b3b86412c40"><td class="mdescLeft">&#160;</td><td class="mdescRight">内核 main 线程入口函数  <br /></td></tr>
+<tr class="separator:a238b815a83617a23f0be9b3b86412c40"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aecef4e284ee68cec1f66df16de5f7390" id="r_aecef4e284ee68cec1f66df16de5f7390"><td class="memItemLeft" align="right" valign="top">__boot_func void __weak&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#aecef4e284ee68cec1f66df16de5f7390">z_early_rand_get</a> (uint8_t *buf, size_t length)</td></tr>
+<tr class="memdesc:aecef4e284ee68cec1f66df16de5f7390"><td class="mdescLeft">&#160;</td><td class="mdescRight">获取早期启动阶段的伪随机数  <br /></td></tr>
+<tr class="separator:aecef4e284ee68cec1f66df16de5f7390"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adfd4d123ec633dc8571868d07a22eb53" id="r_adfd4d123ec633dc8571868d07a22eb53"><td class="memItemLeft" align="right" valign="top">__boot_func FUNC_NO_STACK_PROTECTOR FUNC_NORETURN void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#adfd4d123ec633dc8571868d07a22eb53">z_cstart</a> (void)</td></tr>
+<tr class="memdesc:adfd4d123ec633dc8571868d07a22eb53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zephyr 内核 C 入口函数  <br /></td></tr>
+<tr class="separator:adfd4d123ec633dc8571868d07a22eb53"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+变量</h2></td></tr>
+<tr class="memitem:a8155b81e4eb507e70fc725d5d3eaecbb" id="r_a8155b81e4eb507e70fc725d5d3eaecbb"><td class="memItemLeft" align="right" valign="top">__pinned_bss struct <a class="el" href="structz__kernel.html">z_kernel</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a8155b81e4eb507e70fc725d5d3eaecbb">_kernel</a></td></tr>
+<tr class="memdesc:a8155b81e4eb507e70fc725d5d3eaecbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">全局唯一的内核数据结构实例  <br /></td></tr>
+<tr class="separator:a8155b81e4eb507e70fc725d5d3eaecbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af0dfdfacb01882327eeb37d659600bc7" id="r_af0dfdfacb01882327eeb37d659600bc7"><td class="memItemLeft" align="right" valign="top">struct k_thread&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#af0dfdfacb01882327eeb37d659600bc7">z_main_thread</a></td></tr>
+<tr class="memdesc:af0dfdfacb01882327eeb37d659600bc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">main 线程控制块  <br /></td></tr>
+<tr class="separator:af0dfdfacb01882327eeb37d659600bc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87874c376876fe8b6053fb34b74ee957" id="r_a87874c376876fe8b6053fb34b74ee957"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a87874c376876fe8b6053fb34b74ee957">__init_start</a> []</td></tr>
+<tr class="separator:a87874c376876fe8b6053fb34b74ee957"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada9544b3c5bc5a6619d23421ebdbc9b1" id="r_ada9544b3c5bc5a6619d23421ebdbc9b1"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#ada9544b3c5bc5a6619d23421ebdbc9b1">__init_EARLY_start</a> []</td></tr>
+<tr class="separator:ada9544b3c5bc5a6619d23421ebdbc9b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30227e7725449ee5f810232fe3650126" id="r_a30227e7725449ee5f810232fe3650126"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a30227e7725449ee5f810232fe3650126">__init_PRE_KERNEL_1_start</a> []</td></tr>
+<tr class="separator:a30227e7725449ee5f810232fe3650126"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad6092eee21d2a38939e369952325b522" id="r_ad6092eee21d2a38939e369952325b522"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#ad6092eee21d2a38939e369952325b522">__init_PRE_KERNEL_2_start</a> []</td></tr>
+<tr class="separator:ad6092eee21d2a38939e369952325b522"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1de9b37ba732e80f4d76aeca196e827" id="r_ac1de9b37ba732e80f4d76aeca196e827"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#ac1de9b37ba732e80f4d76aeca196e827">__init_POST_KERNEL_start</a> []</td></tr>
+<tr class="separator:ac1de9b37ba732e80f4d76aeca196e827"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb2b26e2be1b84946e722c796169e200" id="r_acb2b26e2be1b84946e722c796169e200"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#acb2b26e2be1b84946e722c796169e200">__init_APPLICATION_start</a> []</td></tr>
+<tr class="separator:acb2b26e2be1b84946e722c796169e200"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af6912496ad0ec89ae790a7c0a59a8f63" id="r_af6912496ad0ec89ae790a7c0a59a8f63"><td class="memItemLeft" align="right" valign="top">const struct init_entry&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#af6912496ad0ec89ae790a7c0a59a8f63">__init_end</a> []</td></tr>
+<tr class="separator:af6912496ad0ec89ae790a7c0a59a8f63"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43e63847a06f33b0ffe5d7528f076bf7" id="r_a43e63847a06f33b0ffe5d7528f076bf7"><td class="memItemLeft" align="right" valign="top">__pinned_bss bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="init_8c.html#a43e63847a06f33b0ffe5d7528f076bf7">z_sys_post_kernel</a></td></tr>
+<tr class="memdesc:a43e63847a06f33b0ffe5d7528f076bf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">标记 POST_KERNEL 阶段已完成，用于条件编译检查  <br /></td></tr>
+<tr class="separator:a43e63847a06f33b0ffe5d7528f076bf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">详细描述</h2>
+<div class="textblock"><p>Zephyr 内核初始化模块 </p>
+<p>该模块是 Zephyr RTOS 内核的核心初始化入口，包含从 C 运行环境准备 完成后到用户应用 main() 函数执行之前的全部初始化流程。</p>
+<p>主要函数及调用关系： <a class="el" href="init_8c.html#adfd4d123ec633dc8571868d07a22eb53" title="Zephyr 内核 C 入口函数">z_cstart()</a> &ndash; 由 prep_c 调用，内核 C 入口 ├── z_sys_init_run_level(EARLY) ├── arch_kernel_init() ├── <a class="el" href="init_8c.html#a1a4559ebab9e967cd7abc51a51afec87" title="初始化所有静态设备的状态对象">z_device_state_init()</a> ├── soc_early_init_hook() / board_early_init_hook() ├── z_sys_init_run_level(PRE_KERNEL_1) ├── z_sys_init_run_level(PRE_KERNEL_2) └── switch_to_main_thread(prepare_multithreading()) └── <a class="el" href="init_8c.html#a238b815a83617a23f0be9b3b86412c40" title="内核 main 线程入口函数">bg_thread_main()</a> &ndash; main 线程入口 ├── z_mem_manage_init() [MMU] ├── z_sys_init_run_level(POST_KERNEL) ├── soc_late_init_hook() / board_late_init_hook() ├── <a class="el" href="init_8c.html#a1fd7d729254144b8380836355d42088c">z_init_static_threads()</a> ├── z_smp_init() [SMP] └── main()</p>
+<p>初始化级别（init_level）按以下顺序依次执行： EARLY → PRE_KERNEL_1 → PRE_KERNEL_2 → POST_KERNEL → APPLICATION → [SMP]</p>
+<dl class="section note"><dt>注解</dt><dd>PRE_KERNEL_1/2 在调度器启动前执行，不可使用阻塞 API。 </dd>
+<dd>
+POST_KERNEL 及之后的级别在调度器运行后执行。</dd></dl>
+<dl class="section copyright"><dt>版权所有</dt><dd>Copyright (c) 2010-2014 Wind River Systems, Inc. @license SPDX-License-Identifier: Apache-2.0 </dd></dl>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 中定义.</p>
+</div><h2 class="groupheader">宏定义说明</h2>
+<a id="a1fd7d729254144b8380836355d42088c" name="a1fd7d729254144b8380836355d42088c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fd7d729254144b8380836355d42088c">&#9670;&#160;</a></span>z_init_static_threads</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define z_init_static_threads</td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td>&#160;&#160;&#160;do { } while (false)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00156">156</a> 行定义.</p>
+
+</div>
+</div>
+<h2 class="groupheader">枚举类型说明</h2>
+<a id="aaff476ba6d60f862ead26bcc06a3abfc" name="aaff476ba6d60f862ead26bcc06a3abfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaff476ba6d60f862ead26bcc06a3abfc">&#9670;&#160;</a></span>init_level</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfc">init_level</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>内核初始化级别枚举 </p>
+<p>定义系统初始化各阶段的执行顺序。每个级别对应一组通过 SYS_INIT() / INIT_ENTRY_DEFINE() 宏注册的初始化函数， 链接脚本确保同级别内按优先级从高到低执行。 </p>
+<table class="fieldtable">
+<tr><th colspan="2">枚举值</th></tr><tr><td class="fieldname"><a id="aaff476ba6d60f862ead26bcc06a3abfcacc237e5395fbc5f9e17a689d501919cd" name="aaff476ba6d60f862ead26bcc06a3abfcacc237e5395fbc5f9e17a689d501919cd"></a>INIT_LEVEL_EARLY&#160;</td><td class="fielddoc"><p>最早期的硬件初始化 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaff476ba6d60f862ead26bcc06a3abfca5afbc2dfd6cee8092314ef3435c3a606" name="aaff476ba6d60f862ead26bcc06a3abfca5afbc2dfd6cee8092314ef3435c3a606"></a>INIT_LEVEL_PRE_KERNEL_1&#160;</td><td class="fielddoc"><p>内核子系统初始化第一阶段（调度器未启动） </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaff476ba6d60f862ead26bcc06a3abfca6e28164741914dd7d1dff5cec29c57bb" name="aaff476ba6d60f862ead26bcc06a3abfca6e28164741914dd7d1dff5cec29c57bb"></a>INIT_LEVEL_PRE_KERNEL_2&#160;</td><td class="fielddoc"><p>内核子系统初始化第二阶段（调度器未启动） </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaff476ba6d60f862ead26bcc06a3abfcac013283b18876e767d4339ca559dbad9" name="aaff476ba6d60f862ead26bcc06a3abfcac013283b18876e767d4339ca559dbad9"></a>INIT_LEVEL_POST_KERNEL&#160;</td><td class="fielddoc"><p>内核子系统初始化完成（调度器已启动） </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaff476ba6d60f862ead26bcc06a3abfcae1af8492718da381d292d8f609acf60f" name="aaff476ba6d60f862ead26bcc06a3abfcae1af8492718da381d292d8f609acf60f"></a>INIT_LEVEL_APPLICATION&#160;</td><td class="fielddoc"><p>应用层初始化 </p>
+</td></tr>
+</table>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00178">178</a> 行定义.</p>
+
+</div>
+</div>
+<h2 class="groupheader">函数说明</h2>
+<a id="a238b815a83617a23f0be9b3b86412c40" name="a238b815a83617a23f0be9b3b86412c40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a238b815a83617a23f0be9b3b86412c40">&#9670;&#160;</a></span>bg_thread_main()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static __boot_func void bg_thread_main </td>
+          <td>(</td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused3</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>内核 main 线程入口函数 </p>
+<p>这是 Zephyr 内核 main 线程的主体函数，在调度器启动后执行。 按顺序完成以下工作：</p><ol type="1">
+<li>内存管理初始化（MMU 模式下）</li>
+<li>设置 POST_KERNEL 完成标志</li>
+<li>执行 POST_KERNEL 级别初始化</li>
+<li>调用 SoC/Board 延迟初始化 hook</li>
+<li>启用栈指针随机化</li>
+<li>执行 APPLICATION 级别初始化</li>
+<li>初始化并启动所有静态定义的线程</li>
+<li>SMP 多核初始化（若启用）</li>
+<li>调用用户应用 main() 函数</li>
+</ol>
+<p>main() 返回后标记线程为非核心线程</p><ol type="1">
+<li>导出覆盖率数据（若启用）</li>
+</ol>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">unused1</td><td>未使用参数 </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">unused2</td><td>未使用参数 </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">unused3</td><td>未使用参数 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00377">377</a> 行定义.</p>
+
+</div>
+</div>
+<a id="a062cc58b9dac108fa87de088929d8dbb" name="a062cc58b9dac108fa87de088929d8dbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a062cc58b9dac108fa87de088929d8dbb">&#9670;&#160;</a></span>do_device_init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int do_device_init </td>
+          <td>(</td>
+          <td class="paramtype">const struct device *&#160;</td>
+          <td class="paramname"><em>dev</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设备初始化函数（在 device.c 中实现） </p>
+
+</div>
+</div>
+<a id="a409a288e4d1549923cd51a72f31e5788" name="a409a288e4d1549923cd51a72f31e5788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a409a288e4d1549923cd51a72f31e5788">&#9670;&#160;</a></span>idle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void idle </td>
+          <td>(</td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>unused3</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>idle 线程入口函数声明（在 sched.c 中定义） </p>
+
+</div>
+</div>
+<a id="ab7a47a362c06f7b708ec9960ba013e5d" name="ab7a47a362c06f7b708ec9960ba013e5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7a47a362c06f7b708ec9960ba013e5d">&#9670;&#160;</a></span>K_KERNEL_PINNED_STACK_ARRAY_DEFINE()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">K_KERNEL_PINNED_STACK_ARRAY_DEFINE </td>
+          <td>(</td>
+          <td class="paramtype">z_interrupt_stacks&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CONFIG_MP_MAX_NUM_CPUS&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CONFIG_ISR_STACK_SIZE&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a626c232022e36387358b8513ff81c9ac" name="a626c232022e36387358b8513ff81c9ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a626c232022e36387358b8513ff81c9ac">&#9670;&#160;</a></span>K_THREAD_PINNED_STACK_DEFINE()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">K_THREAD_PINNED_STACK_DEFINE </td>
+          <td>(</td>
+          <td class="paramtype">z_main_stack&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CONFIG_MAIN_STACK_SIZE&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>main 线程栈定义 </p>
+
+</div>
+</div>
+<a id="a6b7ac3d9754293ad049a899055012313" name="a6b7ac3d9754293ad049a899055012313"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b7ac3d9754293ad049a899055012313">&#9670;&#160;</a></span>LOG_MODULE_REGISTER()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">LOG_MODULE_REGISTER </td>
+          <td>(</td>
+          <td class="paramtype">os&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CONFIG_KERNEL_LOG_LEVEL&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>内核日志模块注册 </p>
+
+</div>
+</div>
+<a id="adfd4d123ec633dc8571868d07a22eb53" name="adfd4d123ec633dc8571868d07a22eb53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfd4d123ec633dc8571868d07a22eb53">&#9670;&#160;</a></span>z_cstart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__boot_func FUNC_NO_STACK_PROTECTOR FUNC_NORETURN void z_cstart </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Zephyr 内核 C 入口函数 </p>
+<p>这是内核从汇编启动代码（经 prep_c）进入后的第一个 C 函数。 处理器必须处于正确的运行模式（32 位），且 .bss 段必须已清零。</p>
+<p>按以下顺序执行初始化：</p><ol type="1">
+<li>gcov 覆盖率静态初始化</li>
+<li>EARLY 级别系统初始化</li>
+<li>架构相关内核初始化</li>
+<li>日志核心初始化</li>
+<li>dummy 线程初始化（多线程模式）</li>
+<li>静态设备状态初始化</li>
+<li>SoC/Board 早期初始化 hook</li>
+<li>PRE_KERNEL_1 级别初始化</li>
+<li>SMP 架构初始化（若启用）</li>
+</ol>
+<p>PRE_KERNEL_2 级别初始化</p><ol type="1">
+<li>栈保护金丝雀值初始化</li>
+<li>timing 功能初始化（若启用）</li>
+<li>切换到 main 线程（多线程）或直接调用 bg_thread_main（单线程）</li>
+</ol>
+<dl class="section note"><dt>注解</dt><dd>此函数不会返回（FUNC_NORETURN）。 </dd>
+<dd>
+标记为 FUNC_NO_STACK_PROTECTOR，因为在栈保护金丝雀值 初始化之前调用，此时 __stack_chk_guard 尚未设置。 </dd></dl>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00684">684</a> 行定义.</p>
+
+</div>
+</div>
+<a id="a1a4559ebab9e967cd7abc51a51afec87" name="a1a4559ebab9e967cd7abc51a51afec87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a4559ebab9e967cd7abc51a51afec87">&#9670;&#160;</a></span>z_device_state_init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void z_device_state_init </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>初始化所有静态设备的状态对象 </p>
+<p>遍历 linker section 中所有 device 实例，调用 k_object_init() 初始化其内核对象状态。设备状态对象在 .bss 中被零初始化， 但某些场景下需要额外的初始化处理。 </p>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00272">272</a> 行定义.</p>
+
+</div>
+</div>
+<a id="aecef4e284ee68cec1f66df16de5f7390" name="aecef4e284ee68cec1f66df16de5f7390"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecef4e284ee68cec1f66df16de5f7390">&#9670;&#160;</a></span>z_early_rand_get()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__boot_func void __weak z_early_rand_get </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>length</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>获取早期启动阶段的伪随机数 </p>
+<p>在内核完整初始化之前提供伪随机数据，用于栈保护金丝雀值等 需要在启动早期获取随机数据的场景。</p>
+<p>优先尝试使用硬件 entropy 驱动（ISR 模式），若驱动不可用 或返回数据不足，则回退到基于 cycle counter 的线性同余 伪随机数生成器（LCG）。</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>输出缓冲区 </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">length</td><td>需要生成的随机数据字节数</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>注解</dt><dd>此函数使用固定种子的 LCG，安全性不适用于加密用途。 </dd>
+<dd>
+函数标记为 __weak，可被平台代码覆盖以使用硬件 TRNG。 </dd></dl>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00624">624</a> 行定义.</p>
+
+</div>
+</div>
+<a id="a52b87dda269755a45e5b04e2ccd956c2" name="a52b87dda269755a45e5b04e2ccd956c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52b87dda269755a45e5b04e2ccd956c2">&#9670;&#160;</a></span>z_sys_init_run_level()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void z_sys_init_run_level </td>
+          <td>(</td>
+          <td class="paramtype">enum <a class="el" href="init_8c.html#aaff476ba6d60f862ead26bcc06a3abfc">init_level</a>&#160;</td>
+          <td class="paramname"><em>level</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>执行指定初始化级别的所有初始化条目 </p>
+<p>遍历由链接脚本按优先级排序的 init_entry 数组，依次调用每个 条目的初始化函数。每个条目可能关联一个 device（通过 dev 字段）， 或仅包含一个 init_fn 纯函数。</p>
+<p>对于关联了 device 的条目，若设备设置了 DEVICE_FLAG_INIT_DEFERRED 标志，则跳过在此处初始化（通常由驱动模型在稍后阶段处理）。</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">level</td><td>要执行的初始化级别</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>参见</dt><dd>INIT_ENTRY_DEFINE() 注册初始化条目的宏 </dd>
+<dd>
+SYS_INIT() 便捷的设备初始化注册宏 </dd></dl>
+<p>各级别在 linker section 中的起始位置</p>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00294">294</a> 行定义.</p>
+
+</div>
+</div>
+<h2 class="groupheader">变量说明</h2>
+<a id="acb2b26e2be1b84946e722c796169e200" name="acb2b26e2be1b84946e722c796169e200"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb2b26e2be1b84946e722c796169e200">&#9670;&#160;</a></span>__init_APPLICATION_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_APPLICATION_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ada9544b3c5bc5a6619d23421ebdbc9b1" name="ada9544b3c5bc5a6619d23421ebdbc9b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada9544b3c5bc5a6619d23421ebdbc9b1">&#9670;&#160;</a></span>__init_EARLY_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_EARLY_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af6912496ad0ec89ae790a7c0a59a8f63" name="af6912496ad0ec89ae790a7c0a59a8f63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6912496ad0ec89ae790a7c0a59a8f63">&#9670;&#160;</a></span>__init_end</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_end[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac1de9b37ba732e80f4d76aeca196e827" name="ac1de9b37ba732e80f4d76aeca196e827"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1de9b37ba732e80f4d76aeca196e827">&#9670;&#160;</a></span>__init_POST_KERNEL_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_POST_KERNEL_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a30227e7725449ee5f810232fe3650126" name="a30227e7725449ee5f810232fe3650126"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30227e7725449ee5f810232fe3650126">&#9670;&#160;</a></span>__init_PRE_KERNEL_1_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_PRE_KERNEL_1_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad6092eee21d2a38939e369952325b522" name="ad6092eee21d2a38939e369952325b522"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6092eee21d2a38939e369952325b522">&#9670;&#160;</a></span>__init_PRE_KERNEL_2_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_PRE_KERNEL_2_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a87874c376876fe8b6053fb34b74ee957" name="a87874c376876fe8b6053fb34b74ee957"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87874c376876fe8b6053fb34b74ee957">&#9670;&#160;</a></span>__init_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const struct init_entry __init_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8155b81e4eb507e70fc725d5d3eaecbb" name="a8155b81e4eb507e70fc725d5d3eaecbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8155b81e4eb507e70fc725d5d3eaecbb">&#9670;&#160;</a></span>_kernel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__pinned_bss struct <a class="el" href="structz__kernel.html">z_kernel</a> _kernel</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>全局唯一的内核数据结构实例 </p>
+<p>全局内核实例（在 <a class="el" href="init_8c.html" title="Zephyr 内核初始化模块">init.c</a> 中定义为 __pinned_bss） </p>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00071">71</a> 行定义.</p>
+
+</div>
+</div>
+<a id="af0dfdfacb01882327eeb37d659600bc7" name="af0dfdfacb01882327eeb37d659600bc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0dfdfacb01882327eeb37d659600bc7">&#9670;&#160;</a></span>z_main_thread</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct k_thread z_main_thread</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>main 线程控制块 </p>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00085">85</a> 行定义.</p>
+
+</div>
+</div>
+<a id="a43e63847a06f33b0ffe5d7528f076bf7" name="a43e63847a06f33b0ffe5d7528f076bf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43e63847a06f33b0ffe5d7528f076bf7">&#9670;&#160;</a></span>z_sys_post_kernel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__pinned_bss bool z_sys_post_kernel</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>标记 POST_KERNEL 阶段已完成，用于条件编译检查 </p>
+
+<p class="definition">在文件 <a class="el" href="init_8c_source.html">init.c</a> 第 <a class="el" href="init_8c_source.html#l00260">260</a> 行定义.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_c82fc3b08db7bea18c7f418b7e5582f0.html">zephyr</a></li><li class="navelem"><a class="el" href="dir_c0a1066c560133f9d51db4a842216eb5.html">kernel</a></li><li class="navelem"><a class="el" href="init_8c.html">init.c</a></li>
+    <li class="footer">制作者 <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>
